@@ -184,7 +184,8 @@ function kn_verify(string $raw, array $page, array $picked, string $q, string $l
 {
     $t = trim($raw); if (preg_match('/\{.*\}/s', $t, $m)) $t = $m[0]; $j = json_decode($t, true); if (!is_array($j)) return array('error', '', array(), '', '返事の形が違う');
     $st = (string)($j['state'] ?? ''); $a = is_string($j['answer'] ?? null) ? trim($j['answer']) : ''; if ($st === 'stop') return array('stop', '', array(), '', 'AI が止めた'); if ($st !== 'answer' || $a === '') return array('unknown', '', array(), '', '資料に無い');
-    $ns = array_column($picked, 'n'); $src = array(); foreach ((array)($j['sources'] ?? array()) as $s) { $s = is_scalar($s) ? (int)preg_replace('/\D/', '', (string)$s) : 0; if (in_array($s, $ns, true)) $src[$s] = 1; } $src = array_keys($src);
+    $ns = array_column($picked, 'n'); $src = array(); foreach ((array)($j['sources'] ?? array()) as $s) { $s = is_scalar($s) && preg_match('/\d+/', mb_convert_kana((string)$s, 'n', 'UTF-8'), $sm) ? (int)$sm[0] : 0; if (in_array($s, $ns, true)) $src[$s] = 1; }   // 「【資料1】取扱説明書 KW-300」のように題名まで返ることがあるので、はじめの数だけを見る
+    $src = array_keys($src);
     if (!$src) return array('unknown', '', array(), '', '元の資料が示されない'); if (str_contains($a, $mark)) return array('unknown', '', array(), '', '区切りの文字が混ざった');
     if (kn_unsafe_answer($a, $page['care'])) return array('stop', '', array(), '', '答えに分解・修理のやり方が混ざった');
     $text = ''; foreach ($picked as $c) if (in_array($c['n'], $src, true)) $text .= $c['doc']['title'] . "\n" . $c['text'] . "\n"; $all = $text . $page['name'] . ' ' . $page['model'];   // 質問の中の数字は根拠にしない
