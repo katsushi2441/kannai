@@ -41,7 +41,7 @@ function kn_api(string $cmd, array $args): array
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-KANNAI-Token: ' . $GLOBALS['TOKEN']],
         CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_FOLLOWLOCATION => false,
     ]);
-    $body = curl_exec($ch); $err = curl_error($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    $body = curl_exec($ch); $err = curl_error($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     if ($body === false) { return [false, 'サーバーにつながりません: ' . $err]; }
     $j = json_decode((string)$body, true);
     if (!is_array($j)) { return [false, 'API の応答が JSON ではありません（HTTP ' . $code . '）。KANNAI_URL が kannai.php を指しているか確かめてください。']; }

@@ -62,7 +62,7 @@ QRコードは株式会社デンソーウェーブの登録商標です。
 
 ## 置き方（要約）
 
-必要: PHP 8.1 以上・PDO SQLite・mbstring・GD・curl と、OpenAI 互換の API を持つ AI の契約（または社内の Ollama など）。データベースサーバーは要りません。
+必要: PHP 8.1 以上（8.1・8.3・8.5 で決まりの試験を通しています）・PDO SQLite・mbstring・GD・curl と、OpenAI 互換の API を持つ AI の契約（または社内の Ollama など）。データベースサーバーは要りません。
 
 1. `public/` の `kannai_mcp.php` と `kannai_config.php.example` を除くファイルと `lib/` を、https で開けるサーバーに置く
 2. `kannai_config.php.example` を `kannai_config.php` という名前で同じ場所に置き、会社の名前・`KN_SETUP_PASS`・`KN_BASE_URL`・AI の URL と鍵とモデルを書く

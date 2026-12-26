@@ -53,7 +53,7 @@ function kn_t(string $k, string $lang): string
 function kn_lang_of(string $q, string $ui): string
 {
     if (preg_match('/[\x{3041}-\x{30FA}]/u', $q)) return 'ja'; if (preg_match('/[\x{AC00}-\x{D7A3}]/u', $q)) return 'ko';
-    if (preg_match('/\p{Han}/u', $q)) return $ui === 'zh' ? 'zh' : (preg_match('/[们这吗怎么样为时开关电机请问会个没还]/u', $q) ? 'zh' : 'ja');
+    if (preg_match('/[\x{3400}-\x{9FFF}]/u', $q)) return $ui === 'zh' ? 'zh' : (preg_match('/[们这吗怎么样为时开关电机请问会个没还]/u', $q) ? 'zh' : 'ja');
     return preg_match('/[A-Za-z]{3}/', $q) ? 'en' : $ui;
 }
 
@@ -152,7 +152,7 @@ function kn_ai(array $msgs, int $max = 900, bool $json = true): array
     $b = array('model' => KN_MODEL, 'messages' => $msgs, 'temperature' => 0, 'max_tokens' => $max, 'stream' => false) + ($json && KN_JSON_MODE ? array('response_format' => array('type' => 'json_object')) : array()) + KN_EXTRA_PARAMS;
     $c = curl_init(rtrim(KN_API_BASE, '/') . '/chat/completions');
     curl_setopt_array($c, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($b, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'Authorization: Bearer ' . KN_API_KEY), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => KN_AI_TIMEOUT, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_FOLLOWLOCATION => false));
-    $r = curl_exec($c); $code = (int)curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c); if ($r === false || $code !== 200) return array('', 0, 'AI につながりません（' . ($code ?: '時間切れ') . '）');
+    $r = curl_exec($c); $code = (int)curl_getinfo($c, CURLINFO_HTTP_CODE); if ($r === false || $code !== 200) return array('', 0, 'AI につながりません（' . ($code ?: '時間切れ') . '）');
     $j = json_decode((string)$r, true); $t = $j['choices'][0]['message']['content'] ?? null; return is_string($t) && trim($t) !== '' ? array($t, (int)($j['usage']['total_tokens'] ?? 0), '') : array('', 0, 'AI の返事が空でした');
 }
 function kn_prompt(array $page, array $picked, string $q, string $lang, array $hist): array
@@ -179,7 +179,7 @@ function kn_nums(string $s): array
     $w = array('one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10, 'eleven' => 11, 'twelve' => 12); preg_match_all('/\b(' . implode('|', array_keys($w)) . ')[ -](year|month|week|day|hour|minute|second)/', $s, $m, PREG_SET_ORDER); foreach ($m as $x) if ($x[1] !== 'one' || in_array($x[2], array('year', 'month'), true)) $o[] = (string)$w[$x[1]];
     return array_values(array_unique(array_map(fn($x) => str_contains($x, '.') ? rtrim(rtrim($x, '0'), '.') : (ltrim($x, '0') ?: '0'), $o)));
 }
-/** AI の答えを確かめる。戻り値は [state, 答え, 使った資料の番号, 元の文, 理由]。 */
+/** AI の答えを確かめる。文字の種類は番号の範囲で見る（PCRE 10.40 から、\p{Hangul} や \p{Han} が「。」「、」にも当たるようになったため）。戻り値は [state, 答え, 使った資料の番号, 元の文, 理由]。 */
 function kn_verify(string $raw, array $page, array $picked, string $q, string $lang, string $mark): array
 {
     $t = trim($raw); if (preg_match('/\{.*\}/s', $t, $m)) $t = $m[0]; $j = json_decode($t, true); if (!is_array($j)) return array('error', '', array(), '', '返事の形が違う');
@@ -190,7 +190,7 @@ function kn_verify(string $raw, array $page, array $picked, string $q, string $l
     $text = ''; foreach ($picked as $c) if (in_array($c['n'], $src, true)) $text .= $c['doc']['title'] . "\n" . $c['text'] . "\n"; $all = $text . $page['name'] . ' ' . $page['model'];   // 質問の中の数字は根拠にしない
     $bad = array_diff(kn_nums(preg_replace('/^\s*\d{1,2}[.)、．]\s*/um', '', $a) ?? $a), kn_nums($all)); if ($bad) return array('unknown', '', array(), '', '資料に無い数字（' . implode('・', array_slice($bad, 0, 5)) . '）');
     preg_match_all('#(?:https?://|www\.)[^\s<>"\'）」、。]+|[\w.+-]+@[\w-]+\.[\w.]+#u', $a, $um); foreach ($um[0] as $u) if (!str_contains(kn_norm($text), kn_norm(rtrim($u, '.,)')))) return array('unknown', '', array(), '', '資料に無い URL');
-    $kana = preg_match_all('/[\x{3041}-\x{30FA}]/u', $a); $len = max(1, mb_strlen($a)); if (preg_match('/[^\p{Han}\p{Hiragana}\p{Katakana}\p{Latin}\p{Hangul}\p{Greek}\p{Common}\p{Inherited}]/u', $a) || ($lang !== 'ko' && preg_match('/\p{Hangul}/u', $a)) || ($lang !== 'ja' && $kana / $len > 0.15) || ($lang === 'ja' && $kana === 0 && $len > 25)) return array('lang', '', $src, '', '答えの言葉が違う');
+    $kana = preg_match_all('/[\x{3041}-\x{30FA}]/u', $a); $len = max(1, mb_strlen($a)); if (preg_match('/[^\p{Han}\p{Hiragana}\p{Katakana}\p{Latin}\p{Hangul}\p{Greek}\p{Common}\p{Inherited}]/u', $a) || ($lang !== 'ko' && preg_match('/[\x{1100}-\x{11FF}\x{3131}-\x{318E}\x{AC00}-\x{D7A3}]/u', $a)) || ($lang !== 'ja' && $kana / $len > 0.15) || ($lang === 'ja' && $kana === 0 && $len > 25)) return array('lang', '', $src, '', '答えの言葉が違う');
     $quote = is_string($j['quote'] ?? null) ? trim($j['quote']) : ''; $nq = kn_norm($quote); if (mb_strlen($nq) < 4 || !str_contains(kn_norm($text), $nq)) $quote = '';
     return array('answer', mb_substr($a, 0, 900), $src, mb_substr($quote, 0, 200), '');
 }
