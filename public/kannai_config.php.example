@@ -1,0 +1,39 @@
+<?php
+/** Kurage AI案内 の設定。このファイルを kannai_config.php という名前で、kannai.php と同じ場所に置く。 */
+define('KN_ORG_NAME', '株式会社サンプル');              // 画面とページの下に出す会社の名前
+define('KN_ORG_TEL', '');                               // お客様の窓口に電話が無いときに出す電話番号
+define('KN_SETUP_PASS', '');                            // 最初の1人を登録するときだけ使う合言葉。長いものを決めて書く。登録が済んだら消してよい
+
+// QRコードに入れる URL（kannai.php まで）。刷る前に決めて、あとから変えない。空なら、開いている URL から作る
+define('KN_BASE_URL', '');                              // 例 'https://example.co.jp/annai/kannai.php'
+
+// ---- AI（OpenAI 互換の API） ----
+// URL・鍵・モデルの名前を、使う AI の会社の説明どおりに書く。質問と資料の文は、ここに書いた AI の会社へ送られる
+define('KN_API_BASE', '');                              // 例 'https://api.openai.com/v1'
+define('KN_API_KEY', '');
+define('KN_MODEL', '');
+// JSON の形で返す指定（response_format）を受け付けない AI なら false にする
+define('KN_JSON_MODE', true);
+// AI の会社ごとの追加の指定。例: 社内の Ollama で gemma4 など考える型のモデルを使うとき
+// define('KN_EXTRA_PARAMS', array('reasoning_effort' => 'none'));
+
+// ---- 回数の上限（AI の料金が膨らまないように） ----
+define('KN_DAY_MAX', 500);                              // 1日の質問の回数（全部のページの合計）。お客様ごとの上限は画面で決める
+define('KN_PERSON_HOUR', 20);                           // 1人（同じ接続元）の1時間の回数
+define('KN_PERSON_DAY', 60);                            // 1人（同じ接続元）の1日の回数
+define('KN_INPUT_MAX', 300);                            // 1つの質問の文字数
+define('KN_CONTEXT_CHARS', 12000);                      // 1回の質問で AI に渡す資料の文字数
+
+// ---- 知らせと記録 ----
+define('KN_MAIL_FROM', '');                             // 受付を知らせるメールの差出人。空ならメールを送らない（画面には出る）
+define('KN_NOTIFY_MAIL', '');                           // 受付の知らせを受け取る会社のメール（お客様ごとの宛先は画面で決める）
+define('KN_KEEP_MONTHS', 12);                           // 質問の記録を残す月数（0 なら消さない）
+
+// AI（MCP）の窓口。空なら窓口は閉じている（docs/02_ai_mcp.md）
+define('KN_API_TOKEN', '');
+// 写真1枚の大きさの上限（MB）。サーバーの upload_max_filesize と post_max_size もあわせて確かめる
+define('KN_FILE_MAX_MB', 8);
+// 画面の色（初めは #0b7a75）
+// define('KN_BRAND_COLOR', '#0b7a75');
+// データの置き場（初めは kannai.php と同じ場所の kannai_data/。公開フォルダの外に置けるなら、そのほうが安全）
+// define('KN_DATA_DIR', __DIR__ . '/kannai_data');

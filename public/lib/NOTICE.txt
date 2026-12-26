@@ -1,0 +1,14 @@
+同梱しているライブラリ（どちらも、そのまま入れています）
+
+qrcode.min.js
+  QR Code Generator for JavaScript 1.4.4
+  Copyright (c) 2009 Kazuhiko Arase
+  https://github.com/kazuhikoarase/qrcode-generator
+  MIT License (http://www.opensource.org/licenses/mit-license.php)
+  The word "QR Code" is registered trademark of DENSO WAVE INCORPORATED
+
+pdfjs/pdf.min.js・pdfjs/pdf.worker.min.js・pdfjs/cmaps/
+  PDF.js 4.10.38（pdfjs-dist の legacy/build。ファイル名の .mjs だけを .js に変えた。cmaps は日本語の PDF に要るものだけ）
+  Copyright 2024 Mozilla Foundation / cmaps: Copyright 1990-2009 Adobe Systems Incorporated
+  https://github.com/mozilla/pdf.js
+  Apache License 2.0（pdfjs/LICENSE）・cmaps は pdfjs/cmaps/LICENSE

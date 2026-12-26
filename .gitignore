@@ -1,0 +1,6 @@
+outputs/
+*.sqlite
+kannai_data/
+public/kannai_config.php
+__pycache__/
+.env
