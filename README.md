@@ -14,7 +14,7 @@
 
 - MIT License / 株式会社エクスブリッジ
 - デモ: https://proto.exbridge.jp/kannai/ （架空の会社の見本。訪問した人ごとに別のデータで、2日で消えます。AI の回数に上限があります）
-- 導入版（Kurage App Store）: https://kappstore.exbridge.jp/
+- 導入版（Kurage App Store）: https://kappstore.exbridge.jp/app.php?id=2eeb4bc6f9e1db2e#ref=github-kannai
 - 置き方: [docs/01_setup.md](docs/01_setup.md) ／ AI（MCP）のつなぎ方: [docs/02_ai_mcp.md](docs/02_ai_mcp.md) ／ 答えの実測と限界: [docs/03_ai_check.md](docs/03_ai_check.md)
 
 QRコードは株式会社デンソーウェーブの登録商標です。

@@ -1,7 +1,7 @@
 <?php
 // デモのトップ：Kurage AI案内 の説明。会社の画面は kannai.php、QRコードから開くページは kannai.php?q=…
 $url = 'https://proto.exbridge.jp/kannai/';
-$kapp = '';   // Kurage App Store の商品の番号
+$kapp = '2eeb4bc6f9e1db2e';   // Kurage App Store の商品の番号
 $title = 'QRコードを読むとAIが答える 取扱説明書・商品ラベルと修理受付のシステム（Kurage AI案内）';
 $desc = '機械や商品に貼ったQRコードを読むと、登録した取扱説明書や商品の資料をもとにAIが答えるシステムのデモです。元にした資料を示し、資料に無いことは「分からない」と答えて人の窓口へ。写真つきの修理受付、質問の記録、QRコードの印刷まで。日本語・英語・中国語・韓国語。';
 $share = '【Kurage AI案内】機械や商品のQRコードを読むと、説明書をもとにAIが答え、分からないことは人の窓口へ。修理の受付までつながるシステムのデモです。';
