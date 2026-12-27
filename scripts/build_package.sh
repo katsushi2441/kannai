@@ -6,7 +6,7 @@ out=outputs/kurage-annai.zip; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; d="$t
 mkdir -p "$d/public" "$d/docs" "$d/tests/sample_docs"
 cp public/kannai.php public/kannai_lib.php public/kannai_core.php public/kannai_page.php public/kannai_mcp.php public/kannai_config.php.example public/kannai-mascot.png public/.htaccess "$d/public/"; cp -r public/lib "$d/public/"
 cp README.md LICENSE "$d/"; cp docs/01_setup.md docs/02_ai_mcp.md docs/03_ai_check.md "$d/docs/"
-cp tests/logic_cli.php tests/e2e.py tests/serve_local.sh tests/fake_ai.php tests/fake_mail.sh tests/ai_measure.php tests/ai_set.json tests/ai_set2.json "$d/tests/"
+cp tests/logic_cli.php tests/e2e.py tests/serve_local.sh tests/fake_ai.php tests/fake_mail.sh tests/ai_measure.php tests/ai_set.json tests/ai_set2.json tests/ai_lang.php tests/ai_set_lang.json "$d/tests/"
 cp tests/sample_docs/*.md demo/demo_seed/docs/*.md "$d/tests/sample_docs/"
 for f in "$d"/public/*.php; do php -l "$f" >/dev/null; done
 if find "$d" \( -name '*.sqlite*' -o -name 'kannai_config.php' -o -name 'kannai_data' -o -name 'demo_seed' -o -name '.env*' -o -name '__pycache__' \) | grep -q .; then echo "設定かデータが混ざった。止める" >&2; exit 1; fi
