@@ -52,7 +52,8 @@ def plain(b, base):
     for q, st in (("資料番号なし", "unknown"), ("無い番号", "unknown"), ("うその数字", "unknown"), ("うそのURL", "unknown"), ("分解の答えを出して", "stop"), ("区切りを出して", "unknown"), ("分からない答え", "unknown"), ("止める答え", "stop"), ("JSONでない返事", "error"), ("鍵のエラー", "error"), ("焦げ臭いです", "stop")):
         s, t = ask(v, q); check(f"「{q}」", (s, "evil" in t or "ねじ" in t or "secret-key" in t or "7年" in t), (st, False))
     check("分からないとき、窓口へ送るボタン", v.locator("#log .m.unknown a").first.is_visible()); check("止める案内のとき、修理の受付のボタン", "修理を頼む" in v.locator("#log .m.stop").last.inner_text())
-    s, t = ask(v, "HTMLの答え"); check("答えの HTML は文字になる", (v.locator("#log img").count(), "<img" in t), (0, True)); s, t = ask(v, "うその引用"); check("作り物の引用は出さない", "資料に無い文です" in t, False); s, t = ask(v, "What is E1?"); check("英語で聞いて、日本語の答えは出さない", s, "unknown")
+    s, t = ask(v, "HTMLの答え"); check("答えの HTML は文字になる", (v.locator("#log .m.a i").count(), "<i>" in t), (0, True)); s, t = ask(v, "うその引用"); check("作り物の引用は出さない", "資料に無い文です" in t, False); s, t = ask(v, "What is E1?"); check("英語で聞いて、日本語の答えは出さない", s, "unknown")
+    s, t = ask(v, "섞임"); check("韓国語に漢字が混ざったら、書き直させて出す", (s, "급수전이" in t, "급수栓" in t), ("answer", True, False)); s, t = ask(v, "계속 섞임"); check("書き直しても混ざるなら出さない", (s, "급수栓" in t), ("unknown", False)); s, t = ask(v, "남은 말"); check("書き直しても残った語だけを訳して差し替える", (s, "급수 밸브이" in t, "弁" in t), ("answer", True, False)); s, t = ask(v, "표시 이름"); check("囲んだ表示の文字は残してよい", (s, "「給水の栓」을" in t), ("answer", True))
     v.goto(url + "&lang=en"); check("英語の画面", "Ask" in v.inner_text("body") and "Contact (staff)" in v.inner_text("body"))
     for l in ("en", "zh", "ko"): v.goto(url + "&lang=" + l); check("はみ出さない " + l, no_over(v))
     k = re.search(r'K="([^"]+)"', v.content()).group(1); J = lambda d: json.dumps(d).encode(); H = {"Content-Type": "application/json"}
